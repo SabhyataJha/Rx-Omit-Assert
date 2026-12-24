@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
