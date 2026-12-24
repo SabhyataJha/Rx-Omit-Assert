@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConsentForge-IN — Minimal Architecture Prototype</title>
+  <style>
+    :root {
+      --bg: #0b1017;
+      --panel: #121a24;
+      --panel-2: #182230;
+      --text: #e6eef8;
+      --muted: #93a4b8;
+      --accent: #56b4e9;
+      --gold: #eab308;
+      --ok: #22c55e;
+      --warn: #f97316;
+      --bad: #ef4444;
+      --border: #263445;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+    }
+    header h1 { margin: 0; font-size: 18px; }
+    header p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    button.active { border-color: var(--accent); color: var(--accent); }
+    .eval-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(140px, 1fr));
+      gap: 12px;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      background: #0e151e;
+    }
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .metric .label { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .metric .val { font-size: 20px; font-weight: 700; margin-top: 2px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding: 20px 24px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 15px; color: var(--accent); }
+    .span-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: var(--panel-2);
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .span-box:hover, .span-box.hl {
+      border-color: var(--gold);
+      background: #222b38;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-right: 6px;
+      background: #1f2d3d;
+      color: var(--accent);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    .drift-warn { color: var(--warn); font-weight: 600; }
+    .gate-banner {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--ok);
+      background: rgba(34, 197, 94, 0.08);
+      font-size: 13px;
+    }
+    .gate-banner.abstain {
+      border-color: var(--bad);
+      background: rgba(239, 68, 68, 0.12);
+    }
+    @media (max-width: 900px) {
+      .grid, .eval-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>ConsentForge-IN <span style="color:var(--gold);font-weight:500;">(Base Architecture Mock)</span></h1>
+      <p>Discharge Note + LabLens Drift + Hinglish Care Plan + Span Audit Gate</p>
+    </div>
+    <div class="controls">
+      <button id="btnPass" class="active" onclick="setGate('PASS')">State: PASS (Verified)</button>
+      <button id="btnAbstain" onclick="setGate('ABSTAIN')">State: ABSTAIN (Missing Lab)</button>
+    </div>
+  </header>
+
+  <section class="eval-strip">
+    <div class="metric"><div class="label">Omission Recall</div><div class="val" style="color:var(--ok);">0.96</div></div>
+    <div class="metric"><div class="label">Span Groundedness</div><div class="val" style="color:var(--accent);">94%</div></div>
+    <div class="metric"><div class="label">Lab Drift Flags</div><div class="val" style="color:var(--warn);">1 Alert</div></div>
+    <div class="metric"><div class="label">Abstention Acc.</div><div class="val" style="color:var(--gold);">0.92</div></div>
+  </section>
+
+  <main class="grid">
+    <section class="card">
+      <h2>1. Source Inputs (Hardcoded Discharge + Labs)</h2>
+      <div class="span-box" data-span="s1" onmouseenter="hl('s1')" onmouseleave="hl(null)">
+        <span class="tag">S1 · Meds</span>
+        Tab. Ecosprin 75mg OD post-lunch. Avoid unprescribed NSAIDs.
+      </div>
+      <div class="span-box" data-span="s2" onmouseenter="hl('s2')" onmouseleave="hl(null)">
+        <span class="tag">S2 · Red Flag</span>
+        Report immediately if black stools, dizziness, or chest pain occur.
+      </div>
+      <div class="span-box" data-span="s3" onmouseenter="hl('s3')" onmouseleave="hl(null)">
+        <span class="tag">S3 · Follow-up</span>
+        Repeat Renal Panel &amp; CBC in 7 days before dose adjustment.
+      </div>
+
+      <h2 style="margin-top:16px;">2. LabLens Deterministic Drift (Python Tool Output)</h2>
+      <table>
+        <thead>
+          <tr><th>Marker</th><th>Prev</th><th>Latest</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Creatinine</td><td>0.9 mg/dL</td><td>1.4 mg/dL</td><td class="drift-warn">+55% Drift</td></tr>
+          <tr><td>HbA1c</td><td>6.8%</td><td>6.7%</td><td>Stable</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>3. Compiled Hinglish Care Plan (Span-Linked)</h2>
+      <div class="span-box" data-span="s1" onmouseenter="hl('s1')" onmouseleave="hl(null)">
+        <span class="tag">Grounded: S1</span>
+        Lunch ke baad Ecosprin 75mg lo. Khud se painkiller (NSAID) mat add karo.
+      </div>
+      <div class="span-box" data-span="s2" onmouseenter="hl('s2')" onmouseleave="hl(null)">
+        <span class="tag">Grounded: S2</span>
+        Agar black stool, chakkar, ya chest pain dikhe toh turant hospital jao.
+      </div>
+      <div class="span-box" data-span="s3" onmouseenter="hl('s3')" onmouseleave="hl(null)">
+        <span class="tag">Grounded: S3 + Drift</span>
+        7 din mein kidney/CBC test karao—creatinine badha hai, doctor se dose confirm karo.
+      </div>
+
+      <div id="gateBanner" class="gate-banner">
+        <strong>Verifier Gate: PASS</strong> — All 3 claims mapped to spans; 1 lab-drift warning attached for clinician review.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function hl(spanId) {
+      document.querySelectorAll('.span-box').forEach(el => {
+        el.classList.toggle('hl', Boolean(spanId) && el.dataset.span === spanId);
+      });
+    }
+    function setGate(mode) {
+      const banner = document.getElementById('gateBanner');
+      const btnPass = document.getElementById('btnPass');
+      const btnAbstain = document.getElementById('btnAbstain');
+      if (mode === 'ABSTAIN') {
+        banner.className = 'gate-banner abstain';
+        banner.innerHTML = '<strong>Verifier Gate: ABSTAIN (NEEDS_DOCTOR_REVIEW)</strong> — Missing latest lab timestamp; auto-plan held instead of guessing.';
+        btnAbstain.classList.add('active');
+        btnPass.classList.remove('active');
+      } else {
+        banner.className = 'gate-banner';
+        banner.innerHTML = '<strong>Verifier Gate: PASS</strong> — All 3 claims mapped to spans; 1 lab-drift warning attached for clinician review.';
+        btnPass.classList.add('active');
+        btnAbstain.classList.remove('active');
+      }
+    }
+  </script>
+</body>
+</html>
