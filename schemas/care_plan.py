@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Literal, Optional
+from typing import Literal
+
 from pydantic import BaseModel, Field, model_validator
 
 
@@ -24,7 +25,7 @@ class SpanRef(BaseModel):
     quoted_text: str = Field(..., min_length=1)
 
     @model_validator(mode="after")
-    def validate_offsets(self) -> "SpanRef":
+    def validate_offsets(self) -> SpanRef:
         if self.end_char <= self.start_char:
             raise ValueError("end_char must be strictly greater than start_char")
         return self
@@ -37,7 +38,7 @@ class MedicationItem(BaseModel):
     dose_unit: str = Field(..., description="e.g., mg, mcg, mL, IU")
     frequency: str = Field(..., description="e.g., OD, BD, TDS, SOS")
     route: str = Field(default="oral")
-    duration_days: Optional[int] = Field(default=None, ge=1)
+    duration_days: int | None = Field(default=None, ge=1)
     span: SpanRef
 
 
@@ -73,7 +74,7 @@ class ExtractedClinicalRecord(BaseModel):
     medications: list[MedicationItem]
     red_flags: list[RedFlagItem]
     labs: list[LabReading]
-    follow_up_days: Optional[int] = Field(default=None, ge=1)
+    follow_up_days: int | None = Field(default=None, ge=1)
 
 
 class CarePlanClaim(BaseModel):
@@ -100,10 +101,10 @@ class AuditViolation(BaseModel):
 class VerifierGateResult(BaseModel):
     decision: GateDecision
     violations: list[AuditViolation] = Field(default_factory=list)
-    abstention_reason: Optional[str] = None
+    abstention_reason: str | None = None
 
     @model_validator(mode="after")
-    def enforce_abstention_invariant(self) -> "VerifierGateResult":
+    def enforce_abstention_invariant(self) -> VerifierGateResult:
         has_critical = any(v.severity == Severity.CRITICAL for v in self.violations)
         if has_critical and self.decision != GateDecision.ABSTAIN:
             raise ValueError("CRITICAL violations must force GateDecision.ABSTAIN")

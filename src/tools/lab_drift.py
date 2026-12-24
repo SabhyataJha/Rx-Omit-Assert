@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+
 from schemas.care_plan import LabDriftFlag, LabReading, Severity
 
 # Canonical thresholds for deterministic drift rules
@@ -55,9 +56,7 @@ def compute_lab_drift(
 
         if rule:
             pct_thresh = rule["pct_threshold"]
-            if pct_thresh > 0 and pct_delta >= pct_thresh:
-                triggered = True
-            elif pct_thresh < 0 and pct_delta <= pct_thresh:
+            if pct_thresh > 0 and pct_delta >= pct_thresh or pct_thresh < 0 and pct_delta <= pct_thresh:
                 triggered = True
 
             if "upper_limit" in rule and latest.value > rule["upper_limit"] and pct_delta > 0:
